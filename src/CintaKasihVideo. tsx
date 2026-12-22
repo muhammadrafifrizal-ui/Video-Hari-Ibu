@@ -1,0 +1,691 @@
+import React from 'react';
+import {
+  AbsoluteFill,
+  Audio,
+  Img,
+  Sequence,
+  interpolate,
+  spring,
+  staticFile,
+  useCurrentFrame,
+  useVideoConfig,
+} from 'remotion';
+
+const PHOTOS = {
+  p1: staticFile('photo1.jpg'),
+  p2: staticFile('photo2.jpeg'),
+  p3: staticFile('photo3.jpg'),
+  p4: staticFile('photo4.jpg'),
+  p5: staticFile('photo5.jpg'),
+  p6: staticFile('photo6.jpeg'),
+  p7: staticFile('photo7.jpg'),
+  p8: staticFile('photo8.jpg'),
+};
+
+const AUDIO_SRC = staticFile('kau lah ibuku.mp3');
+
+const PolaroidCard: React.FC<{
+  src: string;
+  caption?: string;
+  width?: number;
+  rotate?: number;
+  grayscale?: boolean;
+  style?: React.CSSProperties;
+}> = ({ src, caption, width = 260, rotate = 0, grayscale = false, style }) => {
+  return (
+    <div
+      style={{
+        width,
+        backgroundColor: '#FFFFFF',
+        padding: 12,
+        paddingBottom: caption ? 38 : 16,
+        borderRadius: 6,
+        boxShadow: '0 14px 30px rgba(0, 0, 0, 0.22)',
+        transform: `rotate(${rotate}deg)`,
+        ...style,
+      }}
+    >
+      <Img
+        src={src}
+        style={{
+          width: '100%',
+          height: width * 0.95,
+          objectFit: 'cover',
+          borderRadius: 3,
+          filter: grayscale ? 'grayscale(100%) contrast(1.1)' : 'none',
+        }}
+      />
+      {caption && (
+        <div
+          style={{
+            marginTop: 8,
+            fontSize: 16,
+            fontWeight: 600,
+            color: '#1E293B',
+            textAlign: 'center',
+          }}
+        >
+          {caption}
+        </div>
+      )}
+    </div>
+  );
+};
+
+/* Scene 1 (00:00 - 00:03): Pembuka, Sticky Note Kuning & "cinta kasihku" */
+const Scene1Opening: React.FC = () => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+
+  const notePop = spring({ frame, fps, config: { damping: 13 } });
+  const photoPop = spring({ frame: Math.max(0, frame - 6), fps, config: { damping: 14 } });
+  const textOpacity = interpolate(frame, [8, 20], [0, 1], { extrapolateRight: 'clamp' });
+
+  return (
+    <AbsoluteFill
+      style={{
+        backgroundColor: '#FAFAFA',
+        justifyContent: 'center',
+        alignItems: 'center',
+        overflow: 'hidden',
+      }}
+    >
+      <div
+        style={{
+          position: 'absolute',
+          left: 110,
+          top: 150,
+          transform: `scale(${interpolate(photoPop, [0, 1], [0.8, 1])}) rotate(-5deg)`,
+          opacity: photoPop,
+        }}
+      >
+        <PolaroidCard src={PHOTOS.p1} width={310} caption="Kenangan Hangat" />
+      </div>
+
+      <div
+        style={{
+          position: 'absolute',
+          right: 130,
+          top: 140,
+          width: 240,
+          height: 220,
+          backgroundColor: '#FDE047',
+          padding: 22,
+          boxShadow: '0 12px 24px rgba(0, 0, 0, 0.14)',
+          transform: `scale(${interpolate(notePop, [0, 1], [0.75, 1])}) rotate(6deg)`,
+          opacity: notePop,
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'space-between',
+        }}
+      >
+        <div
+          style={{
+            width: 70,
+            height: 18,
+            backgroundColor: 'rgba(255,255,255,0.65)',
+            alignSelf: 'center',
+            marginTop: -28,
+          }}
+        />
+        <div style={{ fontSize: 24, fontWeight: 700, color: '#1E293B' }}>
+          Untukmu selalu
+        </div>
+        <div style={{ fontSize: 16, color: '#475569' }}>01 • Cinta &amp; Doa</div>
+      </div>
+
+      <div
+        style={{
+          position: 'relative',
+          zIndex: 10,
+          opacity: textOpacity,
+          transform: `translateY(${interpolate(textOpacity, [0, 1], [24, 0])}px)`,
+          backgroundColor: 'rgba(255, 255, 255, 0.92)',
+          padding: '18px 42px',
+          borderRadius: 16,
+          boxShadow: '0 10px 28px rgba(15, 23, 42, 0.1)',
+          fontSize: 64,
+          fontWeight: 800,
+          color: '#0F172A',
+          letterSpacing: '-0.02em',
+        }}
+      >
+        cinta kasihku
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+/* Scene 2 (00:03 - 00:06): UI Peta Kenangan & Foto Monokrom di Kiri */
+const Scene2MapAndMono: React.FC = () => {
+  const frame = useCurrentFrame();
+  const slideMono = interpolate(frame, [0, 22], [-340, 28], {
+    extrapolateRight: 'clamp',
+  });
+
+  return (
+    <AbsoluteFill
+      style={{
+        backgroundColor: '#EFF6FF',
+        overflow: 'hidden',
+      }}
+    >
+      <AbsoluteFill
+        style={{
+          backgroundImage:
+            'linear-gradient(to right, rgba(59,130,246,0.14) 2px, transparent 2px), linear-gradient(to bottom, rgba(59,130,246,0.14) 2px, transparent 2px)',
+          backgroundSize: '80px 80px',
+        }}
+      />
+
+      <svg width="1200" height="900" style={{ position: 'absolute', inset: 0 }}>
+        <path
+          d="M 380 720 Q 560 440 760 480 T 1040 240"
+          fill="none"
+          stroke="#2563EB"
+          strokeWidth="8"
+          strokeDasharray="16 12"
+        />
+        <circle cx="560" cy="520" r="22" fill="#EF4444" />
+        <text x="560" y="528" textAnchor="middle" fill="#FFFFFF" fontSize="20" fontWeight="700">
+          1
+        </text>
+        <circle cx="920" cy="310" r="22" fill="#0EA5E9" />
+        <text x="920" y="318" textAnchor="middle" fill="#FFFFFF" fontSize="20" fontWeight="700">
+          2
+        </text>
+      </svg>
+
+      <div
+        style={{
+          position: 'absolute',
+          left: slideMono,
+          top: 75,
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 20,
+          zIndex: 5,
+        }}
+      >
+        <PolaroidCard src={PHOTOS.p3} width={210} rotate={-3} grayscale />
+        <PolaroidCard src={PHOTOS.p4} width={210} rotate={2} grayscale />
+      </div>
+
+      <div
+        style={{
+          position: 'absolute',
+          right: 70,
+          bottom: 80,
+          backgroundColor: '#FFFFFF',
+          borderRadius: 20,
+          padding: '24px 32px',
+          boxShadow: '0 16px 36px rgba(15, 23, 42, 0.14)',
+          maxWidth: 560,
+        }}
+      >
+        <div style={{ fontSize: 18, fontWeight: 700, color: '#2563EB' }}>
+          LOKASI KENANGAN • JEJAK LANGKAH
+        </div>
+        <div style={{ fontSize: 38, fontWeight: 800, color: '#0F172A', marginTop: 6 }}>
+          Langkah Penuh Makna
+        </div>
+        <div style={{ fontSize: 20, color: '#475569', marginTop: 6 }}>
+          Pin #1 Perjalanan Bersama • Pin #2 Cerita Hangat
+        </div>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+/* Scene 3 (00:06 - 00:10): Lirik Highlight "terima kasihku" & Spiral Notebook "Cinta Kasih" */
+const Scene3NotebookAndLyric: React.FC = () => {
+  const frame = useCurrentFrame();
+  const { durationInFrames } = useVideoConfig();
+
+  const isSecondPart = frame >= Math.floor(durationInFrames * 0.45);
+  const highlightScale = interpolate(frame % 45, [0, 15], [0.85, 1], {
+    extrapolateRight: 'clamp',
+  });
+
+  if (!isSecondPart) {
+    return (
+      <AbsoluteFill
+        style={{
+          backgroundColor: '#FFFBEB',
+          justifyContent: 'center',
+          alignItems: 'center',
+          padding: 80,
+        }}
+      >
+        <div style={{ textAlign: 'center', maxWidth: 960 }}>
+          <div style={{ fontSize: 44, fontWeight: 600, color: '#64748B', marginBottom: 18 }}>
+            Di setiap doa dan langkahku, ada...
+          </div>
+          <div
+            style={{
+              display: 'inline-block',
+              backgroundColor: '#FDE047',
+              padding: '12px 34px',
+              borderRadius: 12,
+              fontSize: 72,
+              fontWeight: 900,
+              color: '#0F172A',
+              transform: `scale(${highlightScale})`,
+            }}
+          >
+            terima kasihku
+          </div>
+        </div>
+      </AbsoluteFill>
+    );
+  }
+
+  return (
+    <AbsoluteFill
+      style={{
+        backgroundColor: '#DBEAFE',
+        justifyContent: 'center',
+        alignItems: 'center',
+      }}
+    >
+      <div
+        style={{
+          width: 860,
+          height: 580,
+          backgroundColor: '#1D4ED8',
+          borderRadius: 24,
+          padding: 36,
+          boxShadow: '0 22px 44px rgba(30, 58, 138, 0.28)',
+          position: 'relative',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+        }}
+      >
+        <div
+          style={{
+            position: 'absolute',
+            left: -18,
+            top: 36,
+            bottom: 36,
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'space-between',
+          }}
+        >
+          {Array.from({ length: 10 }).map((_, i) => (
+            <div
+              key={i}
+              style={{
+                width: 38,
+                height: 16,
+                borderRadius: 999,
+                backgroundColor: '#E2E8F0',
+                border: '2px solid #475569',
+              }}
+            />
+          ))}
+        </div>
+
+        <div style={{ color: '#FFFFFF', paddingLeft: 24 }}>
+          <div
+            style={{
+              display: 'inline-block',
+              backgroundColor: '#FACC15',
+              color: '#0F172A',
+              fontSize: 20,
+              fontWeight: 800,
+              padding: '6px 14px',
+              borderRadius: 8,
+              marginBottom: 14,
+            }}
+          >
+            FOLDER • CINTA KASIH
+          </div>
+          <div style={{ fontSize: 56, fontWeight: 900, lineHeight: 1.1 }}>
+            Cinta Kasih
+          </div>
+
+          <div
+            style={{
+              marginTop: 28,
+              backgroundColor: '#0F172A',
+              backgroundImage: 'radial-gradient(rgba(255,255,255,0.35) 2px, transparent 2px)',
+              backgroundSize: '16px 16px',
+              padding: '12px 22px',
+              borderRadius: 10,
+              display: 'flex',
+              gap: 14,
+            }}
+          >
+            {['S', 'I', 'N', 'A', 'R'].map((ch) => (
+              <span
+                key={ch}
+                style={{
+                  backgroundColor: '#FFFFFF',
+                  color: '#0F172A',
+                  fontWeight: 900,
+                  fontSize: 28,
+                  padding: '4px 12px',
+                  borderRadius: 6,
+                }}
+              >
+                {ch}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <PolaroidCard src={PHOTOS.p2} width={270} rotate={4} />
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+/* Scene 4 (00:10 - 00:14): Latar Biru Ombak/Grid, Polaroid & "takkan pernah terhenti" */
+const Scene4WaveCollage: React.FC = () => {
+  const frame = useCurrentFrame();
+  const waveOffset = interpolate(frame, [0, 120], [0, 120]);
+
+  return (
+    <AbsoluteFill
+      style={{
+        backgroundColor: '#0284C7',
+        overflow: 'hidden',
+        justifyContent: 'center',
+        alignItems: 'center',
+      }}
+    >
+      <svg width="1200" height="900" style={{ position: 'absolute', inset: 0, opacity: 0.25 }}>
+        {Array.from({ length: 12 }).map((_, idx) => {
+          const yBase = idx * 80;
+          return (
+            <path
+              key={idx}
+              d={`M -120 ${yBase} Q 180 ${yBase - 40}, 480 ${yBase} T 1080 ${yBase} T 1440 ${yBase}`}
+              transform={`translate(${waveOffset % 240}, 0)`}
+              fill="none"
+              stroke="#E0F2FE"
+              strokeWidth="3"
+            />
+          );
+        })}
+      </svg>
+
+      <PolaroidCard
+        src={PHOTOS.p5}
+        width={230}
+        rotate={-8}
+        style={{ position: 'absolute', left: 95, top: 110 }}
+      />
+      <PolaroidCard
+        src={PHOTOS.p6}
+        width={230}
+        rotate={7}
+        style={{ position: 'absolute', right: 95, bottom: 110 }}
+      />
+
+      <div
+        style={{
+          position: 'relative',
+          zIndex: 10,
+          backgroundColor: '#FFFFFF',
+          color: '#0C4A6E',
+          padding: '22px 44px',
+          borderRadius: 18,
+          fontSize: 54,
+          fontWeight: 900,
+          boxShadow: '0 18px 36px rgba(0, 0, 0, 0.22)',
+          textAlign: 'center',
+        }}
+      >
+        takkan pernah terhenti
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+/* Scene 5 (00:14 - 00:17): Meja Cutting Mat Hijau, Kaca Pembesar & "kau bagai matahari" */
+const Scene5CuttingMatMagnifier: React.FC = () => {
+  const frame = useCurrentFrame();
+  const lensX = interpolate(frame, [0, 90], [520, 660], { extrapolateRight: 'clamp' });
+  const lensY = interpolate(frame, [0, 90], [380, 440], { extrapolateRight: 'clamp' });
+
+  return (
+    <AbsoluteFill
+      style={{
+        backgroundColor: '#15803D',
+        backgroundImage:
+          'linear-gradient(to right, rgba(255,255,255,0.12) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.12) 1px, transparent 1px)',
+        backgroundSize: '40px 40px',
+        justifyContent: 'center',
+        alignItems: 'center',
+      }}
+    >
+      <div
+        style={{
+          position: 'absolute',
+          top: 70,
+          left: 90,
+          backgroundColor: '#FEF08A',
+          color: '#14532D',
+          fontWeight: 900,
+          fontSize: 26,
+          padding: '10px 24px',
+          borderRadius: 10,
+          boxShadow: '0 8px 18px rgba(0,0,0,0.2)',
+        }}
+      >
+        Matahari
+      </div>
+
+      <PolaroidCard src={PHOTOS.p7} width={340} rotate={-3} caption="Cahaya Hangat" />
+
+      <div
+        style={{
+          position: 'absolute',
+          left: lensX,
+          top: lensY,
+          transform: 'translate(-50%, -50%)',
+          display: 'flex',
+          alignItems: 'center',
+          pointerEvents: 'none',
+        }}
+      >
+        <div
+          style={{
+            width: 190,
+            height: 190,
+            borderRadius: '50%',
+            border: '12px solid #F8FAFC',
+            backgroundColor: 'rgba(255, 255, 255, 0.18)',
+            boxShadow: '0 14px 30px rgba(0,0,0,0.35)',
+            overflow: 'hidden',
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+          }}
+        >
+          <Img
+            src={PHOTOS.p8}
+            style={{
+              width: 290,
+              height: 290,
+              objectFit: 'cover',
+              transform: 'scale(1.25)',
+            }}
+          />
+        </div>
+        <div
+          style={{
+            width: 90,
+            height: 20,
+            backgroundColor: '#334155',
+            borderRadius: 999,
+            transform: 'rotate(38deg) translateX(-12px)',
+          }}
+        />
+      </div>
+
+      <div
+        style={{
+          position: 'absolute',
+          bottom: 65,
+          backgroundColor: 'rgba(15, 23, 42, 0.88)',
+          color: '#FDE047',
+          padding: '16px 38px',
+          borderRadius: 14,
+          fontSize: 50,
+          fontWeight: 800,
+        }}
+      >
+        kau bagai matahari
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+/* Scene 6 (00:17 - 00:20): Pemutar Lirik Bergulir, Progress Bar & Penutup */
+const Scene6PlayerOutro: React.FC = () => {
+  const frame = useCurrentFrame();
+  const { durationInFrames } = useVideoConfig();
+
+  const progress = interpolate(frame, [0, durationInFrames], [0, 100], {
+    extrapolateRight: 'clamp',
+  });
+  const scrollY = interpolate(frame, [0, durationInFrames], [40, -110], {
+    extrapolateRight: 'clamp',
+  });
+  const fadeOut = interpolate(
+    frame,
+    [durationInFrames - 20, durationInFrames],
+    [1, 0],
+    { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }
+  );
+
+  return (
+    <AbsoluteFill
+      style={{
+        backgroundColor: '#0F172A',
+        color: '#FFFFFF',
+        justifyContent: 'space-between',
+        padding: '64px 90px',
+        opacity: fadeOut,
+      }}
+    >
+      <div style={{ display: 'flex', alignItems: 'center', gap: 24 }}>
+        <Img
+          src={PHOTOS.p1}
+          style={{
+            width: 92,
+            height: 92,
+            borderRadius: 14,
+            objectFit: 'cover',
+          }}
+        />
+        <div>
+          <div style={{ fontSize: 18, color: '#94A3B8', fontWeight: 700 }}>
+            NOW PLAYING • LIRIK
+          </div>
+          <div style={{ fontSize: 34, fontWeight: 800 }}>Kaulah Ibuku</div>
+        </div>
+      </div>
+
+      <div
+        style={{
+          height: 360,
+          overflow: 'hidden',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <div
+          style={{
+            transform: `translateY(${scrollY}px)`,
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 28,
+            textAlign: 'center',
+          }}
+        >
+          <div style={{ fontSize: 44, fontWeight: 800, color: '#FDE047' }}>
+            yang slalu bersinar
+          </div>
+          <div style={{ fontSize: 44, fontWeight: 800, color: '#FFFFFF' }}>
+            sinari hidupku
+          </div>
+          <div style={{ fontSize: 44, fontWeight: 800, color: '#93C5FD' }}>
+            dengan kehangatanmu
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div
+          style={{
+            width: '100%',
+            height: 12,
+            backgroundColor: 'rgba(255,255,255,0.18)',
+            borderRadius: 999,
+            overflow: 'hidden',
+          }}
+        >
+          <div
+            style={{
+              width: `${progress}%`,
+              height: '100%',
+              backgroundColor: '#FDE047',
+            }}
+          />
+        </div>
+        <div
+          style={{
+            marginTop: 14,
+            display: 'flex',
+            justifyContent: 'space-between',
+            fontSize: 20,
+            color: '#CBD5E1',
+          }}
+        >
+          <span>00:17</span>
+          <span>00:20</span>
+        </div>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+export const CintaKasihVideo: React.FC = () => {
+  const { fps } = useVideoConfig();
+
+  return (
+    <AbsoluteFill style={{ fontFamily: 'sans-serif' }}>
+      <Audio src={AUDIO_SRC} />
+
+      <Sequence from={0} durationInFrames={3 * fps}>
+        <Scene1Opening />
+      </Sequence>
+
+      <Sequence from={3 * fps} durationInFrames={3 * fps}>
+        <Scene2MapAndMono />
+      </Sequence>
+
+      <Sequence from={6 * fps} durationInFrames={4 * fps}>
+        <Scene3NotebookAndLyric />
+      </Sequence>
+
+      <Sequence from={10 * fps} durationInFrames={4 * fps}>
+        <Scene4WaveCollage />
+      </Sequence>
+
+      <Sequence from={14 * fps} durationInFrames={3 * fps}>
+        <Scene5CuttingMatMagnifier />
+      </Sequence>
+
+      <Sequence from={17 * fps} durationInFrames={3 * fps}>
+        <Scene6PlayerOutro />
+      </Sequence>
+    </AbsoluteFill>
+  );
+};
