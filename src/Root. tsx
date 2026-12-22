@@ -1,17 +1,16 @@
-import { Composition } from "remotion";
-import { MyVideo } from "./MyVideo";
+import React from 'react';
+import { Composition } from 'remotion';
+import { CintaKasihVideo } from './CintaKasihVideo';
 
-export const RemotionRoot = () => {
+export const RemotionRoot: React.FC = () => {
   return (
-    <>
-      <Composition
-        id="HariIbu"
-        component={MyVideo}
-        durationInFrames={90}
-        fps={30}
-        width={1080}
-        height={1920}
-      />
-    </>
+    <Composition
+      id="CintaKasihVideo"
+      component={CintaKasihVideo}
+      durationInFrames={600} // 20 detik x 30 fps
+      fps={30}
+      width={1200} // Rasio 4:3
+      height={900}
+    />
   );
 };
