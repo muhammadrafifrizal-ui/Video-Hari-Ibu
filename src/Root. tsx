@@ -7,9 +7,9 @@ export const RemotionRoot: React.FC = () => {
     <Composition
       id="CintaKasihVideo"
       component={CintaKasihVideo}
-      durationInFrames={600} // 20 detik x 30 fps
+      durationInFrames={600}
       fps={30}
-      width={1200} // Rasio 4:3
+      width={1200}
       height={900}
     />
   );
